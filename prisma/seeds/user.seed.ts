@@ -5,7 +5,6 @@ export const users = [
     firstName: 'System',
     lastName: 'Admin',
     email: 'admin@crgp.com',
-    password: 'papi4567',
     role: SystemRole.ADMIN,
     department: Department.IT
   },
@@ -13,7 +12,6 @@ export const users = [
     firstName: 'Alice',
     lastName: 'Johnson',
     email: 'alice@crgp.com',
-    password: 'papi4567',
     role: SystemRole.USER,
     department: Department.IT
   },
@@ -21,7 +19,6 @@ export const users = [
     firstName: 'Bob',
     lastName: 'Smith',
     email: 'bob@crgp.com',
-    password: 'papi4567',
     role: SystemRole.USER,
     department: Department.ENGINEERING
   },
@@ -29,7 +26,6 @@ export const users = [
     firstName: 'Charlie',
     lastName: 'Brown',
     email: 'charlie@crgp.com',
-    password: 'papi4567',
     role: SystemRole.USER,
     department: Department.SECURITY
   },
@@ -37,7 +33,6 @@ export const users = [
     firstName: 'David',
     lastName: 'Lee',
     email: 'david@crgp.com',
-    password: 'papi4567',
     role: SystemRole.USER,
     department: Department.OPERATIONS
   },
@@ -45,7 +40,6 @@ export const users = [
     firstName: 'Emma',
     lastName: 'Wilson',
     email: 'emma@crgp.com',
-    password: 'papi4567',
     role: SystemRole.USER,
     department: Department.FINANCE
   }

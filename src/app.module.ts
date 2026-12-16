@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module';
 import { UserModule } from './user/user.module';
 import { AuthGuard } from '@/auth/guards/auth.guard';
 import { RoleGuard } from '@/auth/guards/role.guard';
+import { DemoModeGuard } from '@/auth/guards/demo-mode.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@/infrastructure/jwt/jwt.module';
 import { AwsModule } from './aws/aws.module';
@@ -37,6 +38,8 @@ import { CostModule } from './cost/cost.module';
     CostModule
   ],
   providers: [
+    // DemoModeGuard ต้องอยู่ลำดับแรก เพื่อ block mutation ก่อน guard อื่น
+    { provide: APP_GUARD, useClass: DemoModeGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RoleGuard }
   ]

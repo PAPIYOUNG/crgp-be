@@ -21,6 +21,7 @@ import { CostExplorerService } from '@/infrastructure/aws/aws-cost-explorer.serv
 import { SyncAbleAwsAccount } from '@/aws-sync/types/sync-able-awsaccount';
 import { Prisma } from '@/database/generated/prisma/client';
 import { TagService } from '@/infrastructure/aws/aws-tag.service';
+import { AwsCredentialsService } from '@/infrastructure/aws/aws-credentials.service';
 
 @Injectable()
 export class AwsSyncService {
@@ -29,7 +30,8 @@ export class AwsSyncService {
     private readonly awsConfigService: AwsConfigService,
     private readonly cloudResourceService: CloudResourceService,
     private readonly costExplorerService: CostExplorerService,
-    private readonly tagService: TagService
+    private readonly tagService: TagService,
+    private readonly awsCredentialsService: AwsCredentialsService
   ) {}
 
   async syncConfig(
@@ -375,6 +377,9 @@ export class AwsSyncService {
   private async checkAwsAccountBeforeSync(
     awsAccountId: string
   ): Promise<SyncAbleAwsAccount> {
+    // DEMO_MODE: ถูกเรียกก่อนสร้าง SyncJob ทุกครั้ง จึง block ได้ก่อนเขียน DB และก่อนเรียก AWS
+    this.awsCredentialsService.assertAwsAllowed();
+
     const account = await this.prisma.awsAccount.findUnique({
       where: {
         id: awsAccountId
