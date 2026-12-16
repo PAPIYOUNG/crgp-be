@@ -20,8 +20,9 @@ import {
   isoDay,
   unitsToDecimalString
 } from './cost-generator';
-import { DEMO_EMAIL_DOMAIN, DEMO_EXTERNAL_ID_PREFIX } from './keys';
+import { DEMO_EXTERNAL_ID_PREFIX, DEMO_PUBLIC_ADMIN_EMAIL } from './keys';
 import { expectedTagCount } from './writer';
+import { isDemoEmail } from '@/common/constant/demo.constants';
 import { assertWriteAllowed } from './guards';
 import {
   SeedGuardError,
@@ -66,12 +67,13 @@ export function runSelfTest(): string[] {
     'unassigned count mismatch'
   );
   expect(
-    demoUsers.every((u) => u.email.endsWith(DEMO_EMAIL_DOMAIN)),
-    'all emails must use the demo domain'
+    demoUsers.every((u) => isDemoEmail(u.email)),
+    'every user must be recognised as a demo account'
   );
   const publicUsers = demoUsers.filter((u) => u.passwordSource === 'public');
   expect(
     publicUsers.length === 1 &&
+      publicUsers[0].email === DEMO_PUBLIC_ADMIN_EMAIL &&
       publicUsers[0].role === 'ADMIN' &&
       publicUsers[0].status === 'ACTIVE',
     'the published login must be the single active ADMIN'

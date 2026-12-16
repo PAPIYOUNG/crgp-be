@@ -64,9 +64,10 @@ export class AuthGuard implements CanActivate {
       );
     }
     // token ของบัญชี demo ที่ออกไว้ต้องใช้ไม่ได้ทันทีเมื่อปิด DEMO_MODE
+    // ตรวจ email ใน token ด้วย เผื่อบัญชีถูกเปลี่ยน email หลังออก token
     if (
       !this.config.get('DEMO_MODE', { infer: true }) &&
-      isDemoEmail(user.email)
+      (isDemoEmail(user.email) || isDemoEmail(request.user.email))
     ) {
       throw new UnauthorizedException(
         'Account is inactive or no longer exists'

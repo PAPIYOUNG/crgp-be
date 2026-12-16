@@ -19,12 +19,13 @@ function setup(
     isPublic?: boolean;
     tokenRole?: TokenRole;
     email?: string;
+    tokenEmail?: string;
     demoMode?: boolean;
   } = {}
 ) {
   const payload = {
     sub: 'user-1',
-    email: 'user@example.com',
+    email: options.tokenEmail ?? 'user@example.com',
     role: options.tokenRole ?? 'USER'
   };
   const tokens = {
@@ -141,19 +142,31 @@ describe('AuthGuard current-role enforcement (stale JWT role claims)', () => {
   });
 });
 
-describe('AuthGuard demo accounts', () => {
-  const email = 'olivia.hart@aster-demo.example';
-  const admin = { status: 'ACTIVE', role: 'ADMIN' } as const;
+describe.each(['demo@crgp.com', 'olivia.hart@aster-demo.example'])(
+  'AuthGuard demo account %s',
+  (email) => {
+    const admin = { status: 'ACTIVE', role: 'ADMIN' } as const;
 
-  it('accepts a demo account while DEMO_MODE is on', async () => {
-    const { guard, context } = setup(admin, { email, demoMode: true });
-    await expect(guard.canActivate(context)).resolves.toBe(true);
-  });
+    it('accepts a demo account while DEMO_MODE is on', async () => {
+      const { guard, context } = setup(admin, { email, demoMode: true });
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+    });
 
-  it('rejects its existing token as soon as DEMO_MODE is off', async () => {
-    const { guard, context } = setup(admin, { email, demoMode: false });
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      UnauthorizedException
-    );
-  });
-});
+    it('rejects its existing token as soon as DEMO_MODE is off', async () => {
+      const { guard, context } = setup(admin, { email, demoMode: false });
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        UnauthorizedException
+      );
+    });
+
+    it('rejects its token after the account was renamed', async () => {
+      const { guard, context } = setup(admin, {
+        tokenEmail: email,
+        demoMode: false
+      });
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        UnauthorizedException
+      );
+    });
+  }
+);

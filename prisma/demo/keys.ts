@@ -4,9 +4,12 @@
  * seed never writes to anything else.
  */
 
-import { DEMO_EMAIL_DOMAIN } from '@/common/constant/demo.constants';
+import {
+  DEMO_EMAIL_DOMAIN,
+  DEMO_PUBLIC_ADMIN_EMAIL
+} from '@/common/constant/demo.constants';
 
-export { DEMO_EMAIL_DOMAIN };
+export { DEMO_EMAIL_DOMAIN, DEMO_PUBLIC_ADMIN_EMAIL };
 
 /* AwsAccount.externalId prefix that marks an account as demo-owned. */
 export const DEMO_EXTERNAL_ID_PREFIX = 'crgp-demo-';
@@ -22,6 +25,10 @@ export function demoProjectCode(n: number): string {
 export function demoEmail(localPart: string): string {
   return `${localPart}${DEMO_EMAIL_DOMAIN}`;
 }
+
+/* Email the demo ADMIN had before DEMO_PUBLIC_ADMIN_EMAIL. Users are upserted by
+ * email, so seeding a database that still holds it would add a second ADMIN. */
+export const PREVIOUS_DEMO_ADMIN_EMAIL = demoEmail('olivia.hart');
 
 /* Emails created by the legacy development seed (prisma/seeds/user.seed.ts),
  * whose shared password is in public git history. */

@@ -3,7 +3,7 @@ import {
   SystemRole,
   UserStatus
 } from '@/database/generated/prisma/enums';
-import { demoEmail } from '../keys';
+import { DEMO_PUBLIC_ADMIN_EMAIL, demoEmail } from '../keys';
 
 /*
  * passwordSource:
@@ -40,7 +40,7 @@ export const demoUsers: DemoUser[] = [
     key: 'olivia',
     firstName: 'Olivia',
     lastName: 'Hart',
-    email: demoEmail('olivia.hart'),
+    email: DEMO_PUBLIC_ADMIN_EMAIL,
     role: SystemRole.ADMIN,
     department: Department.IT,
     status: UserStatus.ACTIVE,

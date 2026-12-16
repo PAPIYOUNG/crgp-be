@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import z from 'zod';
 import {
   DEMO_EMAIL_DOMAIN,
+  DEMO_PUBLIC_ADMIN_EMAIL,
   isDemoEmail
 } from '@/common/constant/demo.constants';
 
@@ -22,11 +23,14 @@ const envSchema = z.object({
   /*
    * The published demo login (an ADMIN that DEMO_MODE keeps read-only). It
    * gets a shared, larger login budget; honoured only while DEMO_MODE=true.
-   * Limited to the demo domain so no private account can get that budget.
+   * Limited to demo accounts so no private account can get that budget.
    */
   DEMO_PUBLIC_LOGIN_EMAIL: z
     .email()
-    .refine(isDemoEmail, `must end with ${DEMO_EMAIL_DOMAIN}`)
+    .refine(
+      isDemoEmail,
+      `must be ${DEMO_PUBLIC_ADMIN_EMAIL} or end with ${DEMO_EMAIL_DOMAIN}`
+    )
     .optional()
 });
 
