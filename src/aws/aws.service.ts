@@ -15,12 +15,14 @@ import {
 } from '@/database/generated/prisma/enums';
 import { Prisma } from '@/database/generated/prisma/client';
 import { AwsConnectionService } from '@/infrastructure/aws/aws-connection.service';
+import { AwsCredentialsService } from '@/infrastructure/aws/aws-credentials.service';
 import { randomUUID } from 'node:crypto';
 @Injectable()
 export class AwsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly awsConnectionService: AwsConnectionService
+    private readonly awsConnectionService: AwsConnectionService,
+    private readonly awsCredentialsService: AwsCredentialsService
   ) {}
 
   async createAwsAccount(data: CreateAwsAccountDto) {
@@ -89,6 +91,9 @@ export class AwsService {
   }
 
   async verifyAwsAccount(id: string) {
+    // DEMO_MODE: ต้อง block ก่อนอ่าน/เขียน DB และก่อนเรียก AWS
+    this.awsCredentialsService.assertAwsAllowed();
+
     const account = await this.prisma.awsAccount.findUnique({
       where: { id }
     });

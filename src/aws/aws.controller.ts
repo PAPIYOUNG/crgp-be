@@ -39,6 +39,7 @@ export class AwsController {
     return { message: 'Update AWS account successfully' };
   }
 
+  @Roles(SystemRole.ADMIN)
   @Post(':id/verify')
   verifyAwsAccount(@Param('id', ParseUUIDPipe) id: string) {
     return this.awsService.verifyAwsAccount(id);
