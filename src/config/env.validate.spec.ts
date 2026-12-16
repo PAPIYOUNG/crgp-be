@@ -39,15 +39,18 @@ describe('env validation', () => {
     expect(validate(baseEnv).DEMO_PUBLIC_LOGIN_EMAIL).toBeUndefined();
   });
 
-  it('accepts a valid DEMO_PUBLIC_LOGIN_EMAIL', () => {
-    expect(
-      validate({
-        ...baseEnv,
-        DEMO_MODE: 'true',
-        DEMO_PUBLIC_LOGIN_EMAIL: 'olivia.hart@aster-demo.example'
-      }).DEMO_PUBLIC_LOGIN_EMAIL
-    ).toBe('olivia.hart@aster-demo.example');
-  });
+  it.each(['demo@crgp.com', 'olivia.hart@aster-demo.example'])(
+    'accepts %s as DEMO_PUBLIC_LOGIN_EMAIL',
+    (email) => {
+      expect(
+        validate({
+          ...baseEnv,
+          DEMO_MODE: 'true',
+          DEMO_PUBLIC_LOGIN_EMAIL: email
+        }).DEMO_PUBLIC_LOGIN_EMAIL
+      ).toBe(email);
+    }
+  );
 
   it('rejects an invalid DEMO_PUBLIC_LOGIN_EMAIL', () => {
     expect(() =>
@@ -55,11 +58,14 @@ describe('env validation', () => {
     ).toThrow('ENV Validation failed');
   });
 
-  it('rejects a DEMO_PUBLIC_LOGIN_EMAIL outside the demo domain', () => {
-    expect(() =>
-      validate({ ...baseEnv, DEMO_PUBLIC_LOGIN_EMAIL: 'owner@example.com' })
-    ).toThrow('ENV Validation failed');
-  });
+  it.each(['owner@example.com', 'admin@crgp.com', 'demo@crgp.com.example.com'])(
+    'rejects %s, which is not a demo account, as DEMO_PUBLIC_LOGIN_EMAIL',
+    (email) => {
+      expect(() =>
+        validate({ ...baseEnv, DEMO_PUBLIC_LOGIN_EMAIL: email })
+      ).toThrow('ENV Validation failed');
+    }
+  );
 
   it('accepts a demo-mode environment without AWS credential sources', () => {
     expect(validate({ ...baseEnv, DEMO_MODE: 'true' }).DEMO_MODE).toBe(true);

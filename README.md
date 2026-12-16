@@ -10,12 +10,7 @@ Explore the platform through the following link:
 
 **[Access CRGP Live Demo](https://crgp-fe-puce.vercel.app/login)**
 
-Use the following credentials to access the demo environment:
-
-| Credential | Value |
-|---|---|
-| Email | admin@crgp.com |
-| Password | Admin@123 |
+Sign-in details for the read-only demo are published here once it is live.
 
 **Disclaimer:** All AWS accounts, cloud infrastructure resources, and cost information displayed in the demo environment are simulated data for demonstration purposes only. They do not represent actual cloud infrastructure, production environments, or confidential organizational information.
 

@@ -86,7 +86,7 @@ which is harmless.
 ```zsh
 rw variable delete AWS_ACCESS_KEY_ID -s "$API_SVC" -e $E     # repeat per name
 
-rw variable set DEMO_MODE=true DEMO_PUBLIC_LOGIN_EMAIL=olivia.hart@aster-demo.example \
+rw variable set DEMO_MODE=true DEMO_PUBLIC_LOGIN_EMAIL=demo@crgp.com \
   JWT_EXPIRE_IN=86400 -s "$API_SVC" -e $E --skip-deploys
 openssl rand -hex 48 | tr -d '\n' | rw variable set JWT_SECRET --stdin -s "$API_SVC" -e $E --skip-deploys
 names $E
@@ -286,7 +286,7 @@ vc inspect '<production deployment url>' --wait
 ```zsh
 API=$API_PRD                                     # or $API_STG
  read -rs DEMO_PUBLIC_PASSWORD; export DEMO_PUBLIC_PASSWORD API
-TOKEN=$(node -e 'fetch(process.env.API+"/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:"olivia.hart@aster-demo.example",password:process.env.DEMO_PUBLIC_PASSWORD})}).then(r=>r.json()).then(j=>console.log(j.access_token??""))')
+TOKEN=$(node -e 'fetch(process.env.API+"/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:"demo@crgp.com",password:process.env.DEMO_PUBLIC_PASSWORD})}).then(r=>r.json()).then(j=>console.log(j.access_token??""))')
 [ -n "$TOKEN" ] && echo "login ok"
 
 try() { curl -s -o /dev/null -w "%{http_code}  $1 $2\n" -X $1 "$API$2" -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' ${3:+-d "$3"}; }
@@ -331,5 +331,15 @@ Pushing redeploys both services. Then update the portfolio.
   does not know Demo Mode, so the published ADMIN password would allow writes.
   If something is wrong, take the backend offline with
   `rw down -s "$API_SVC" -e $PRD` and fix forward.
-- **Ending the demo:** setting `DEMO_MODE=false` also blocks every
-  `@aster-demo.example` login.
+- **Ending the demo:** setting `DEMO_MODE=false` also blocks `demo@crgp.com` and
+  every `@aster-demo.example` login, including tokens already issued. Other
+  `crgp.com` accounts are not demo accounts and keep working.
+- **Databases seeded before the login became `demo@crgp.com`:** the demo ADMIN
+  still has its previous `@aster-demo.example` email, and the seed refuses to
+  run so that it cannot add a second ADMIN. Do not reset. In this order:
+  1. Deploy the backend that recognises `demo@crgp.com`. Older versions would
+     treat it as an ordinary ADMIN once `DEMO_MODE` is off.
+  2. In one transaction, update `email`, `password_hash` (bcrypt, cost 10) and
+     `updated_at` of that one row. Keep its `id`, so every relationship stays
+     intact, and roll back unless exactly one row changed.
+  3. Set `DEMO_PUBLIC_LOGIN_EMAIL=demo@crgp.com` and redeploy.

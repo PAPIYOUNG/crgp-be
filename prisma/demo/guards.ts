@@ -17,7 +17,7 @@ import {
 } from './data/projects';
 import { demoResources } from './data/resources';
 import { demoUsers } from './data/users';
-import { LEGACY_SEED_EMAILS } from './keys';
+import { LEGACY_SEED_EMAILS, PREVIOUS_DEMO_ADMIN_EMAIL } from './keys';
 
 export type Db = PrismaClient | Prisma.TransactionClient;
 export type SeedEnv = DemoEnv;
@@ -416,6 +416,10 @@ function normalizeName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+export function isPreviousDemoAdmin(email: string): boolean {
+  return email.trim().toLowerCase() === PREVIOUS_DEMO_ADMIN_EMAIL;
+}
+
 export async function inspectDatabase(db: Db): Promise<InspectionReport> {
   const ids = await resolveDemoIds(db);
   const demoUserIds = [...ids.users.values()];
@@ -449,6 +453,11 @@ export async function inspectDatabase(db: Db): Promise<InspectionReport> {
       (u) =>
         `${maskEmail(u.email)} (${u.role}) — legacy seed account; password is in public git history`
     );
+  if (users.some((u) => isPreviousDemoAdmin(u.email))) {
+    report.collisions.push(
+      'the demo ADMIN still has its previous email; rename that row instead of seeding a second one (docs/demo-runbook.md)'
+    );
+  }
   block(
     'users',
     nonDemoUsers.length,

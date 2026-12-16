@@ -65,7 +65,8 @@ export class AuthService {
 
     // รหัสผ่านบัญชี demo เป็นสาธารณะ จึงใช้ได้เฉพาะตอน DEMO_MODE เปิด (read-only)
     const isDemoDisabled =
-      !this.config.get('DEMO_MODE', { infer: true }) && isDemoEmail(data.email);
+      !this.config.get('DEMO_MODE', { infer: true }) &&
+      (isDemoEmail(data.email) || (!!user && isDemoEmail(user.email)));
 
     if (!user || isDemoDisabled) {
       // ใช้ bcrypt เหมือนกรณีมีบัญชี เพื่อไม่ให้เวลาตอบกลับบอกว่า email มีอยู่จริงหรือไม่

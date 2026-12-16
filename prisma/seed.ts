@@ -1,4 +1,8 @@
 import { PrismaClient } from '@/database/generated/prisma/client';
+import {
+  DEMO_EMAIL_DOMAIN,
+  DEMO_PUBLIC_ADMIN_EMAIL
+} from '@/common/constant/demo.constants';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
 
@@ -30,8 +34,6 @@ import { readServerIdentity } from './lib/demo-target';
  * Optional:
  *   SEED_ALLOW_SERVER_ADDR=<exact address reported by a local container>
  */
-const DEMO_EMAIL_DOMAIN = '@aster-demo.example';
-
 function assertLocalSeedConfiguration() {
   if (process.env.NODE_ENV === 'production') {
     throw new SeedGuardError('Refusing to run: NODE_ENV=production');
@@ -76,7 +78,12 @@ async function assertLocalDatabase(expectedDb: string) {
 
   // ป้องกันการล้างฐานข้อมูลที่มี demo dataset อยู่
   const demoUsers = await prisma.user.count({
-    where: { email: { endsWith: DEMO_EMAIL_DOMAIN } }
+    where: {
+      OR: [
+        { email: { endsWith: DEMO_EMAIL_DOMAIN } },
+        { email: DEMO_PUBLIC_ADMIN_EMAIL }
+      ]
+    }
   });
   if (demoUsers > 0) {
     throw new SeedGuardError(

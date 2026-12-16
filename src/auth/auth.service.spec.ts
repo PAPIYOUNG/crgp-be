@@ -258,58 +258,72 @@ describe('AuthService.login rate limiting', () => {
   });
 });
 
-describe('AuthService.login public demo ADMIN', () => {
-  const DEMO = 'olivia.hart@aster-demo.example';
-  const demo = {
-    demoMode: true,
-    publicEmail: DEMO,
-    email: DEMO,
-    role: 'ADMIN'
-  } as const;
+describe.each(['demo@crgp.com', 'olivia.hart@aster-demo.example'])(
+  'AuthService.login public demo ADMIN %s',
+  (DEMO) => {
+    const demo = {
+      demoMode: true,
+      publicEmail: DEMO,
+      email: DEMO,
+      role: 'ADMIN'
+    } as const;
 
-  it('signs in as ADMIN with the correct password only', async () => {
-    const { service, jwt } = setup(demo);
-    expect(await attempt(service, 'wrong', DEMO)).toBe(401);
-    expect(jwt.sign).not.toHaveBeenCalled();
-    expect(await attempt(service, CORRECT, DEMO)).toBe(200);
-  });
-
-  it('is not locked out for 15 minutes by a few wrong attempts', async () => {
-    const { service } = setup(demo);
-    for (let i = 0; i < LOGIN_RATE_LIMIT.maxAttempts * 4; i++) {
+    it('signs in as ADMIN with the correct password only', async () => {
+      const { service, jwt } = setup(demo);
       expect(await attempt(service, 'wrong', DEMO)).toBe(401);
-    }
-    expect(await attempt(service, CORRECT, DEMO)).toBe(200);
-  });
+      expect(jwt.sign).not.toHaveBeenCalled();
+      expect(await attempt(service, CORRECT, DEMO)).toBe(200);
+    });
 
-  it('is still limited, and the budget refills every minute', async () => {
-    const { service, bcrypt, advance } = setup(demo);
-    const max = PUBLIC_LOGIN_RATE_LIMIT.maxAttempts;
-    for (let i = 0; i < max; i++) {
-      // correct logins must not refill the shared budget
-      await attempt(service, i % 2 ? CORRECT : 'wrong', DEMO);
-    }
-    expect(await attempt(service, CORRECT, DEMO)).toBe(429);
-    expect(bcrypt.compare).toHaveBeenCalledTimes(max);
+    it('is not locked out for 15 minutes by a few wrong attempts', async () => {
+      const { service } = setup(demo);
+      for (let i = 0; i < LOGIN_RATE_LIMIT.maxAttempts * 4; i++) {
+        expect(await attempt(service, 'wrong', DEMO)).toBe(401);
+      }
+      expect(await attempt(service, CORRECT, DEMO)).toBe(200);
+    });
 
-    advance(PUBLIC_LOGIN_RATE_LIMIT.windowMs);
-    expect(await attempt(service, CORRECT, DEMO)).toBe(200);
-  });
+    it('is still limited, and the budget refills every minute', async () => {
+      const { service, bcrypt, advance } = setup(demo);
+      const max = PUBLIC_LOGIN_RATE_LIMIT.maxAttempts;
+      for (let i = 0; i < max; i++) {
+        // correct logins must not refill the shared budget
+        await attempt(service, i % 2 ? CORRECT : 'wrong', DEMO);
+      }
+      expect(await attempt(service, CORRECT, DEMO)).toBe(429);
+      expect(bcrypt.compare).toHaveBeenCalledTimes(max);
 
-  it('keeps the strict limit for every other account in demo mode', async () => {
-    const { service } = setup({ demoMode: true, publicEmail: DEMO });
-    for (let i = 0; i < LOGIN_RATE_LIMIT.maxAttempts; i++) {
-      await attempt(service, 'wrong');
-    }
-    expect(await attempt(service, CORRECT)).toBe(429);
-  });
+      advance(PUBLIC_LOGIN_RATE_LIMIT.windowMs);
+      expect(await attempt(service, CORRECT, DEMO)).toBe(200);
+    });
 
-  it('cannot sign in while DEMO_MODE is off, like an unknown email', async () => {
-    const { service, jwt, bcrypt } = setup({ ...demo, demoMode: false });
-    await expect(
-      service.login({ email: DEMO, password: CORRECT })
-    ).rejects.toThrow(new UnauthorizedException('Invalid Email or Password'));
-    expect(jwt.sign).not.toHaveBeenCalled();
-    expect(bcrypt.compare).toHaveBeenCalledWith(CORRECT, 'dummy-hash');
-  });
+    it('keeps the strict limit for every other account in demo mode', async () => {
+      const { service } = setup({ demoMode: true, publicEmail: DEMO });
+      for (let i = 0; i < LOGIN_RATE_LIMIT.maxAttempts; i++) {
+        await attempt(service, 'wrong');
+      }
+      expect(await attempt(service, CORRECT)).toBe(429);
+    });
+
+    it('cannot sign in while DEMO_MODE is off, like an unknown email', async () => {
+      const { service, jwt, bcrypt } = setup({ ...demo, demoMode: false });
+      await expect(
+        service.login({ email: DEMO, password: CORRECT })
+      ).rejects.toThrow(new UnauthorizedException('Invalid Email or Password'));
+      expect(jwt.sign).not.toHaveBeenCalled();
+      expect(bcrypt.compare).toHaveBeenCalledWith(CORRECT, 'dummy-hash');
+    });
+
+    it('checks the stored email too while DEMO_MODE is off', async () => {
+      const { service, jwt } = setup({ ...demo, demoMode: false });
+      expect(await attempt(service, CORRECT, 'alias@example.com')).toBe(401);
+      expect(jwt.sign).not.toHaveBeenCalled();
+    });
+  }
+);
+
+it('keeps other crgp.com accounts usable while DEMO_MODE is off', async () => {
+  const email = 'someone@crgp.com';
+  const { service } = setup({ email });
+  expect(await attempt(service, CORRECT, email)).toBe(200);
 });
