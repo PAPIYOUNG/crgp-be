@@ -8,14 +8,15 @@ The platform combines cloud resource inventory, project management, cost visibil
 
 [**Access CRGP Live Demo**](https://crgp-fe-puce.vercel.app/login)
 
-The public demo is designed to showcase the platform's functionality in a safe, read-only environment.
+Explore the platform using the following public demo credentials:
 
 | Credential | Value |
 |---|---|
 | Email | `demo@crgp.com` |
-| Password | To be provided upon demo release |
+| Password | `123456789101112` |
+| Access | Read-only Administrator |
 
-No registration is required.
+**No registration is required.**
 
 ### Demo Environment
 
@@ -25,7 +26,8 @@ The public demo uses a simulated enterprise environment containing:
 - 8 AWS accounts
 - 8 organizational users
 - 55 cloud resource records
-- Simulated resource tags and historical cloud cost data
+- 334 resource tags
+- Historical cloud cost data
 - Project budgets and cost utilization scenarios
 - Project memberships and role assignments
 
@@ -36,11 +38,16 @@ The public demo provides read-only administrative access for exploring the platf
 - Creating, modifying, and deleting records are disabled.
 - User registration and password changes are disabled.
 - AWS account verification and resource synchronization are disabled.
+- Read-only restrictions are enforced at the backend API level.
 - No live AWS credentials or cloud infrastructure are connected to the demo environment.
 
 **Disclaimer:** All organizations, users, AWS accounts, infrastructure resources, and cost information displayed in the public demo are fictional or simulated. They do not represent actual production infrastructure or confidential organizational information.
 
 ## ✨ Key Features
+
+### Centralized Dashboard
+
+Provide an overview of cloud accounts, infrastructure resources, project status, and cloud expenditure.
 
 ### Cloud Account Management
 
@@ -64,11 +71,7 @@ Control access to platform functionality and organizational resources through us
 
 ### AWS Integration
 
-Support AWS resource discovery and synchronization through AWS SDK, AWS Config, and AWS Resource Groups Tagging API in non-demo environments.
-
-### Centralized Dashboard
-
-Provide an overview of cloud accounts, infrastructure resources, project status, and cloud expenditure.
+Support AWS resource discovery and synchronization through AWS SDK, AWS Config, AWS STS, and AWS Resource Groups Tagging API in non-demo environments.
 
 ## 🛠️ Technology Stack
 
@@ -102,69 +105,3 @@ Provide an overview of cloud accounts, infrastructure resources, project status,
                        ▼
                NestJS Backend
                    (Railway)
-                  │         │
-                  ▼         ▼
-             PostgreSQL   AWS Services
-               Prisma     (Non-demo only)
-```
-
-The application follows a separated frontend and backend architecture, enabling independent deployment, maintainability, and separation of responsibilities.
-
-## 🔄 Development & Deployment
-
-The project uses separate environments for development, testing, and production releases.
-
-| Environment | Git Branch | Frontend | Backend |
-|---|---|---|---|
-| Feature Development | `feat/*` | Vercel Preview | Local Development |
-| Staging | `dev` | Vercel Preview | Railway Staging |
-| Production | `main` | Vercel Production | Railway Production |
-
-Staging and Production use separate database instances and environment configurations.
-
-The project incorporates:
-
-- Git-based deployment workflows
-- Environment-specific configuration
-- Automated backend unit testing
-- Build and TypeScript validation
-- Database seed and verification scripts
-- Dry-run and explicit confirmation mechanisms for database operations
-- Backend-enforced public demo restrictions
-
-## 🎯 Project Objectives
-
-CRGP aims to simplify cloud infrastructure governance by bringing resource inventory, account management, cost visibility, project organization, and access control into a single platform.
-
-The project demonstrates practical implementation of:
-
-- Full-stack software development
-- RESTful API design
-- Relational database design
-- Authentication and authorization
-- Cloud service integration
-- Cloud resource and cost management
-- Software testing and deployment
-- Environment isolation and operational safety
-
-## 📖 Open Source & License
-
-This project is intended to be available under the MIT License for personal, educational, and commercial use.
-
-Subject to the MIT License terms, users are welcome to:
-
-- Download and use the source code.
-- Modify and customize the platform.
-- Integrate it into other applications.
-- Use it for internal organizational or commercial purposes.
-- Distribute original or modified versions.
-
-The software is provided "as is", without warranty of any kind. The original copyright and license notice must be retained in accordance with the MIT License.
-
-## 👩‍💻 Author
-
-**Pongnapa Pirukjunyakul**
-
-Independent Full-stack Developer
-
-Developed as an independent software engineering project combining full-stack development, cloud engineering, infrastructure management, and cloud resource governance.
